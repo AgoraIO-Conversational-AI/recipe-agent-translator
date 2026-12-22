@@ -14,7 +14,8 @@ Browser
 Next.js  (rewrites /api/* → AGENT_BACKEND_URL)
   ▼
 Agent backend (server/, :8000)
-  │  builds session with OpenAI(model=OPENAI_MODEL, system_messages=[translate to TARGET_LANG])
+  │  builds session with Agent(instructions=translate to TARGET_LANG),
+  │    DeepgramSTT(language=SOURCE_LANG), OpenAI(model=OPENAI_MODEL)
   ▼
 Agora ConvoAI Cloud
   │  user speech → Deepgram STT (managed, language=SOURCE_LANG)
@@ -40,11 +41,15 @@ This means:
 
 ## Translation prompt
 
-`server/src/translation_config.py` contains the pure `build_translation_system_messages`
-function, which builds the system prompt injected into every OpenAI call:
+`server/src/translation_config.py` contains the pure `build_translation_instructions`
+function, which builds the agent's V3 `instructions` (the prompt for every LLM turn):
 
-> "Translate the user's message into {TARGET_LANG}. Output only the translation,
-> with no extra commentary, quotation marks, or explanations."
+> "You are a translation assistant. Translate the user's message into {TARGET_LANG}.
+> Output only the translation, with no extra commentary, quotation marks, or
+> explanations."
+
+The source language is not part of the prompt: `SOURCE_LANG` is sent as the ASR
+stage's language (`pipeline.asr.language`, Deepgram, default `es`).
 
 ## API (agent backend, port 8000)
 
