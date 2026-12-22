@@ -9,6 +9,8 @@ Real-time speech translation: speak in a source language, the agent translates a
 speaks back in the target language. Fully **zero-key** — OpenAI is Agora-managed
 (no `OPENAI_API_KEY` required unless you bring your own account).
 
+> Looking for the V2 engine version? See the `v2` branch.
+
 **Pipeline:** `DeepgramSTT(language=SOURCE_LANG)` → `OpenAI` (translate) → `MiniMaxTTS(voice=TTS_VOICE)`
 
 ## Prerequisites
@@ -137,10 +139,10 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md).
    backend mints an Agora token from `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`.
 2. The browser joins the RTC channel, then calls `/api/startAgent`; the backend
    starts an agent session using the managed OpenAI vendor.
-3. The user speaks in `SOURCE_LANG`. Agora runs STT (Deepgram, `SOURCE_LANG` locale)
-   and produces a transcript.
-4. Agora's managed OpenAI stage receives the transcript with a translation system
-   prompt and produces the translated text in `TARGET_LANG`.
+3. The user speaks in `SOURCE_LANG`. Agora runs STT (Deepgram, `SOURCE_LANG` locale,
+   sent as V3 `pipeline.asr.language`) and produces a transcript.
+4. Agora's managed OpenAI stage receives the transcript with the agent's translation
+   `instructions` and produces the translated text in `TARGET_LANG`.
 5. Agora runs TTS (MiniMax, `TTS_VOICE`) on the translated text and plays it back
    in the channel. No API key is required — Agora manages the OpenAI account.
 6. `/api/stopAgent` ends the session.

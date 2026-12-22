@@ -10,6 +10,10 @@ Runs the translation pipeline using only Agora-managed vendors — **zero-key**:
 
 **Pipeline:** `DeepgramSTT(language=SOURCE_LANG)` → `OpenAI` (translate to `TARGET_LANG`) → `MiniMaxTTS(voice_id=TTS_VOICE)`
 
+It uses `agora-agents==3.0.0b1` (V3 Platform API). `SOURCE_LANG` is sent as
+`pipeline.asr.language`; `TARGET_LANG` goes into the agent `instructions`
+built by `build_translation_instructions` in `src/translation_config.py`.
+
 The `OpenAI` vendor is Agora-managed (keyless by default). There is **no
 separate `llm/` service** in this recipe.
 
@@ -52,6 +56,12 @@ Optional:
 - `GET /get_config` — token + channel/UID config
 - `POST /startAgent` — start an agent session
 - `POST /stopAgent` — stop an agent session
+
+`/get_config` returns a one-hour RTC + RTM client token (it cannot call the
+Conversational AI REST API). `/get_config` and `/startAgent` return `400` for a
+channel name over 64 UTF-8 bytes or a UID above 2147483647 (V3 limits).
+`/startAgent` still accepts a legacy `parameters.output_audio_codec` field and
+ignores it.
 
 The repo-root `bun run verify:local:fastapi` exercises these routes through the
 Next proxy using a fake agent (`scripts/run_fake_server.py`), so no live Agora

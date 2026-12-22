@@ -7,8 +7,9 @@ For coding agents working in `recipe-agent-translator`. This repository is the
 
 - **`server/`** — Python FastAPI agent backend (:8000). Owns Agora token
   generation and agent session lifecycle. Uses the managed `OpenAI` vendor
-  (Agora-managed, keyless) for translation. SDK: `agora-agents>=2.3.0`
-  (`import agora_agent`).
+  (Agora-managed, keyless) for translation. SDK: `agora-agents==3.0.0b1`
+  (`import agora_agent`), which calls the V3 Platform API
+  (`https://agents.api.agora.io`).
 - **`web/`** — Next.js 16 / React 19 / TypeScript frontend (:3000).
 - Auth: Token007 from `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`.
 - No `llm/` service — OpenAI is Agora-managed (zero-key by default).
@@ -16,6 +17,9 @@ For coding agents working in `recipe-agent-translator`. This repository is the
 ## Pipeline
 
 `DeepgramSTT(language=SOURCE_LANG)` → `OpenAI` (translates to `TARGET_LANG`) → `MiniMaxTTS(voice=TTS_VOICE)`
+
+On V3, `SOURCE_LANG` becomes `pipeline.asr.language` and `TARGET_LANG` is baked
+into the agent `instructions` by `build_translation_instructions`.
 
 ## Routing / ownership
 
@@ -39,8 +43,8 @@ For coding agents working in `recipe-agent-translator`. This repository is the
 |---|---|---|
 | `AGORA_APP_ID` | — | required |
 | `AGORA_APP_CERTIFICATE` | — | required |
-| `SOURCE_LANG` | `es` | Deepgram STT language code |
-| `TARGET_LANG` | `English` | Language name for translation prompt |
+| `SOURCE_LANG` | `es` | Deepgram STT language code (`pipeline.asr.language`) |
+| `TARGET_LANG` | `English` | Language name for the agent `instructions` |
 | `TTS_VOICE` | `English_captivating_female1` | MiniMax voice matching `TARGET_LANG` |
 | `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model for translation |
 | `OPENAI_API_KEY` | — | optional — BYO only if your account requires it |
